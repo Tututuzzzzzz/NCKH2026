@@ -1,0 +1,70 @@
+services:
+  # 1. Message Broker (RabbitMQ)
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: payment_rabbitmq
+    restart: always
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER:-guest}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS:-guest}
+    ports:
+      - "5672:5672"   # Port AMQP để .NET Services gọi vào
+      - "15672:15672" # Port Web UI Management (để bạn xem Dashboard)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - payment_network
+
+  # 2. Distributed Cache & Lock (Redis)
+  redis:
+    image: redis:7.2-alpine
+    container_name: payment_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - payment_network
+
+  # 3. Database (PostgreSQL)
+  postgres:
+    image: postgres:16-alpine
+    container_name: payment_postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-me}
+      - POSTGRES_DB=${POSTGRES_DB:-CorePaymentDb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - payment_network
+
+  # 4. (Tùy chọn) pgAdmin để quản lý Database trực quan trên trình duyệt
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: payment_pgadmin
+    restart: always
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL:-admin@corepayment.com}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD:-change-me}
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - payment_network
+
+# Khai báo Volume để dữ liệu không bị mất khi tắt Docker
+volumes:
+  rabbitmq_data:
+  redis_data:
+  postgres_data:
+
+# Khai báo Network nội bộ cho các container
+networks:
+  payment_network:
+    driver: bridge

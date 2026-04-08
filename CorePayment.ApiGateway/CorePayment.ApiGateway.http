@@ -1,0 +1,6 @@
+@CorePayment.ApiGateway_HostAddress = http://localhost:5011
+
+GET {{CorePayment.ApiGateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

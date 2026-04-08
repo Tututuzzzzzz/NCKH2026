@@ -1,0 +1,21 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# Visual Studio / VS Code workspace settings
+.vs/
+.vscode/*.code-workspace
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Environment files (keep template)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

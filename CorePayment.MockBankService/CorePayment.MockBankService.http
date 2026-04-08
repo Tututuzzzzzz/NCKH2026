@@ -1,0 +1,6 @@
+@CorePayment.MockBankService_HostAddress = http://localhost:5161
+
+GET {{CorePayment.MockBankService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
